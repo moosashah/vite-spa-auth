@@ -7,9 +7,11 @@ import Header from '../components/Header'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import type { QueryClient } from '@tanstack/react-query'
+import type { AuthContextType } from '@/types/auth'
 
 interface MyRouterContext {
   queryClient: QueryClient
+  auth: AuthContextType
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({

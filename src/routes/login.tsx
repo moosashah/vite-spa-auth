@@ -1,5 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useAuth } from '@/hooks/useAuth'
+import { loginWithCredentials } from '@/lib/auth'
 
 export const Route = createFileRoute('/login')({
   component: Login,
@@ -7,19 +9,35 @@ export const Route = createFileRoute('/login')({
 
 function Login() {
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const { login } = useAuth()
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
+    setError('')
     
-    // Simulate authentication
-    setTimeout(() => {
-      setIsLoading(false)
+    try {
+      const { accessToken, refreshToken } = await loginWithCredentials(username, password)
+      
+      // Extract user info from the JWT token
+      const tokenPayload = JSON.parse(atob(accessToken.split('.')[1]))
+      const user = {
+        id: tokenPayload.sub,
+        username: tokenPayload.username,
+      }
+      
+      login(accessToken, refreshToken, user)
       navigate({ to: '/dashboard' })
-    }, 1000)
+    } catch (error) {
+      console.error('Login failed:', error)
+      setError('Invalid username or password')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -39,19 +57,19 @@ function Login() {
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           <div className="rounded-md shadow-sm -space-y-px">
             <div>
-              <label htmlFor="email-address" className="sr-only">
-                Email address
+              <label htmlFor="username" className="sr-only">
+                Username
               </label>
               <input
-                id="email-address"
-                name="email"
-                type="email"
-                autoComplete="email"
+                id="username"
+                name="username"
+                type="text"
+                autoComplete="username"
                 required
                 className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-                placeholder="Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
               />
             </div>
             <div>
@@ -71,6 +89,12 @@ function Login() {
               />
             </div>
           </div>
+
+          {error && (
+            <div className="text-red-600 text-sm text-center">
+              {error}
+            </div>
+          )}
 
           <div className="flex items-center justify-between">
             <div className="flex items-center">

@@ -1,7 +1,12 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { ProtectedRoute } from '@/components/ProtectedRoute'
 
 export const Route = createFileRoute('/dashboard')({
-  component: Dashboard,
+  component: () => (
+    <ProtectedRoute>
+      <Dashboard />
+    </ProtectedRoute>
+  ),
 })
 
 function Dashboard() {
@@ -71,7 +76,7 @@ function Dashboard() {
                 <div className="text-sm opacity-75">Learn more about this application</div>
               </button>
               <button
-                onClick={() => navigate({ to: '/demo/tanstack-query' })}
+                onClick={() => navigate({ to: '/about' })}
                 className="w-full text-left px-4 py-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors"
               >
                 <div className="font-medium">View Demo</div>

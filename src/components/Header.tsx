@@ -1,10 +1,12 @@
 import { Link } from '@tanstack/react-router'
 
 import { useState } from 'react'
-import { Home, Menu, X, Info, LogIn, LayoutDashboard } from 'lucide-react'
+import { Home, Menu, X, Info, LogIn, LayoutDashboard, LogOut } from 'lucide-react'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function Header() {
     const [isOpen, setIsOpen] = useState(false)
+    const { isAuthenticated, user, logout } = useAuth()
 
     return (
         <>
@@ -69,31 +71,53 @@ export default function Header() {
                         <span className="font-medium">About</span>
                     </Link>
 
-                    <Link
-                        to="/login"
-                        onClick={() => setIsOpen(false)}
-                        className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
-                        activeProps={{
-                            className:
-                                'flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2',
-                        }}
-                    >
-                        <LogIn size={20} />
-                        <span className="font-medium">Login</span>
-                    </Link>
-
-                    <Link
-                        to="/dashboard"
-                        onClick={() => setIsOpen(false)}
-                        className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
-                        activeProps={{
-                            className:
-                                'flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2',
-                        }}
-                    >
-                        <LayoutDashboard size={20} />
-                        <span className="font-medium">Dashboard</span>
-                    </Link>
+                    {isAuthenticated ? (
+                        <>
+                            <Link
+                                to="/dashboard"
+                                onClick={() => setIsOpen(false)}
+                                className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+                                activeProps={{
+                                    className:
+                                        'flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2',
+                                }}
+                            >
+                                <LayoutDashboard size={20} />
+                                <span className="font-medium">Dashboard</span>
+                            </Link>
+                            
+                            <button
+                                onClick={() => {
+                                    logout()
+                                    setIsOpen(false)
+                                }}
+                                className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2 w-full text-left"
+                            >
+                                <LogOut size={20} />
+                                <span className="font-medium">Logout</span>
+                            </button>
+                            
+                            {user && (
+                                <div className="px-3 py-2 text-sm text-gray-400 border-t border-gray-700 mt-2">
+                                    <div className="font-medium text-white">{user.name || user.username}</div>
+                                    <div className="text-xs">@{user.username}</div>
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <Link
+                            to="/login"
+                            onClick={() => setIsOpen(false)}
+                            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
+                            activeProps={{
+                                className:
+                                    'flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 transition-colors mb-2',
+                            }}
+                        >
+                            <LogIn size={20} />
+                            <span className="font-medium">Login</span>
+                        </Link>
+                    )}
 
                 </nav>
             </aside>
